@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SUPER GESTOR PRO</title>
+    <style>
+        :root { --bg: #050508; --neon: #00ff41; --gold: #ffd700; --panel: #111424; --text: #ffffff; }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { background: var(--bg); color: var(--text); font-family: sans-serif; padding: 15px; }
+        h2 { color: var(--neon); text-align: center; margin: 15px 0; }
+        
+        /* TELA DE CARREGAMENTO */
+        #splash-screen {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: #050508; display: flex; flex-direction: column;
+            justify-content: center; align-items: center; z-index: 9999;
+            transition: opacity 0.5s ease;
+        }
+        .spinner {
+            width: 50px; height: 50px;
+            border: 5px solid #111424; border-top: 5px solid var(--neon);
+            border-radius: 50%; animation: spin 1s linear infinite;
+            margin-top: 20px;
+        }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+
+        /* INTERFACE PRINCIPAL */
+        .nav-tabs { display: flex; gap: 5px; margin-bottom: 15px; }
+        .tab-btn { flex: 1; padding: 12px; background: var(--panel); border: 1px solid var(--neon); color: var(--neon); font-weight: bold; cursor: pointer; text-transform: uppercase; border-radius: 6px; text-align: center;}
+        .tab-btn.active { background: var(--neon); color: #000; }
+        
+        .panel { background: var(--panel); padding: 15px; border-radius: 8px; border: 1px solid var(--gold); }
+        
+        label { display: block; font-size: 0.8rem; color: var(--gold); margin-top: 10px; font-weight: bold; }
+        input { width: 100%; padding: 12px; margin-top: 4px; background: #000; border: 1px solid #333; color: white; border-radius: 6px; font-size: 1rem; }
+        .btn-submit { width: 100%; padding: 14px; background: var(--neon); color: black; border: none; border-radius: 6px; font-weight: bold; font-size: 1rem; cursor: pointer; margin-top: 15px; text-transform: uppercase; }
+        
+        .card-cliente { background: #000; padding: 12px; margin-bottom: 10px; border-radius: 6px; border-left: 4px solid var(--neon); }
+        .card-cliente.vencido { border-left-color: #ff3333; }
+        .card-cliente.renovado-recente { border-left-color: #3a86ff; background: #0a0f1d; }
+        .card-cliente h4 { color: #fff; margin-bottom: 5px; }
+        .card-cliente p { font-size: 0.85rem; color: #aaa; margin: 2px 0; }
+        .acoes { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 10px; }
+        .btn-act { flex: 1; min-width: 70px; padding: 8px; border: 1px solid #444; background: #222; color: #fff; border-radius: 4px; cursor: pointer; font-size: 0.8rem; font-weight: bold; text-align: center; }
+        
+        .fin-box { background: #000; padding: 15px; margin-bottom: 10px; border-radius: 6px; text-align: center; border: 1px solid #222; }
+        .btn-warning { width: 100%; padding: 12px; background: #ff9f1c; color: black; border: none; border-radius: 6px; font-weight: bold; cursor: pointer; margin-top: 20px; text-transform: uppercase; }
+        
+        .btn-send-whatsapp { background: #25d366 !important; color: #000 !important; border-color: #25d366 !important; font-size: 0.9rem !important; padding: 10px !important; }
+    </style>
+</head>
+<body>
+
+    <!-- TELA DE CARREGAMENTO -->
+    <div id="splash-screen">
+        <h1 style="color: var(--neon); font-size: 2rem; letter-spacing: 2px;">SUPER GESTOR</h1>
+        <p style="color: var(--gold); font-size: 0.9rem; margin-top: 5px;">Carregando banco de dados...</p>
+        <div class="spinner"></div>
+    </div>
+
+    <h2>SUPER GESTOR</h2>
+
+    <div class="nav-tabs">
+        <button class="tab-btn active" id="btn-cad" onclick="mudarAba('aba-cadastro')">➕ Novo</button>
+        <button class="tab-btn" id="btn-lis" onclick="mudarAba('aba-lista')">👥 Lista</button>
+        <button class="tab-btn" id="btn-fin" onclick="mudarAba('aba-caixa')">💰 Caixa</button>
+    </div>
+
+    <!-- SEÇÃO: CADASTRO -->
+    <div id="aba-cadastro" class="panel">
+        <h3 style="color: var(--neon); margin-bottom: 10px;">Cadastrar / Editar</h3>
+        <input type="hidden" id="c-id">
+        
+        <label>Nome do Cliente</label>
+        <input type="text" id="c-nome" placeholder="Nome">
+        
+        <label>WhatsApp (Ex: 81999998888)</label>
+        <input type="text" id="c-zap" placeholder="DDD + Número">
+        
+        <label>Data de Vencimento</label>
+        <input type="date" id="c-data">
+        
+        <label>Aplicativo</label>
+        <input type="text" id="c-app" placeholder="Ex: XCIPTV">
+        
+        <label>Servidor</label>
+        <input type="text" id="c-serv" placeholder="Ex: Lokicine">
+        
+        <label>MAC / Usuário</label>
+        <input type="text" id="c-mac" placeholder="Acesso">
+        
+        <label>Preço de Custo</label>
+        <input type="number" id="c-custo" step="0.01" placeholder="0.00">
+        
+        <label>Preço de Venda</label>
+        <input type="number" id="c-venda" step="0.01" placeholder="0.00">
+        
+        <button class="btn-submit" onclick="salvarObjeto()">SALVAR</button>
+    </div>
+
+    <!-- SEÇÃO: LISTA -->
+    <div id="aba-lista" class="panel" style="display: none;">
+        <h3 style="margin-bottom: 15px;">Seus Clientes</h3>
+        <div id="lista-container"></div>
+    </div>
+
+    <!-- SEÇÃO: CAIXA -->
+    <div id="aba-caixa" class="panel" style="display: none;">
+        <h3 style="margin-bottom: 15px;">Financeiro</h3>
+        <div class="fin-box">
+            <p style="color:#888; font-size:0.8rem;">ENTRADAS</p>
+            <p style="font-size:1.5rem; color:#3a86ff; font-weight:bold;">R$ <span id="f-entrada">0.00</span></p>
+        </div>
+        <div class="fin-box">
+            <p style="color:#888; font-size:0.8rem;">CUSTOS</p>
+            <p style="font-size:1.5rem; color:#ff3333; font-weight:bold;">R$ <span id="f-saida">0.00</span></p>
+        </div>
+        <div class="fin-box" style="border-color: var(--neon);">
+            <p style="color:#888; font-size:0.8rem;">LUCRO REAL</p>
+            <p style="font-size:1.5rem; color:var(--neon); font-weight:bold;">R$ <span id="f-lucro">0.00</span></p>
+        </div>
+
+        <button class="btn-warning" onclick="repararErrosEnvio()">🔄 Reiniciar Aplicativo</button>
+    </div>
+
+    <script>
+        let db = JSON.parse(localStorage.getItem('gestor_prime_db')) || [];
+        let idRenovadoRecente = null; // Guarda quem acabou de ser renovado para exibir o botão de envio direto
+
+        window.addEventListener('DOMContentLoaded', () => {
+            setTimeout(() => {
+                const splash = document.getElementById('splash-screen');
+                splash.style.opacity = '0';
+                setTimeout(() => { splash.style.display = 'none'; }, 500);
+            }, 1500);
+            atualizarFinanceiro();
+        });
+
+        function mudarAba(idAba) {
+            document.getElementById('aba-cadastro').style.display = 'none';
+            document.getElementById('aba-lista').style.display = 'none';
+            document.getElementById('aba-caixa').style.display = 'none';
+            
+            document.getElementById('btn-cad').classList.remove('active');
+            document.getElementById('btn-lis').classList.remove('active');
+            document.getElementById('btn-fin').classList.remove('active');
+            
+            document.getElementById(idAba).style.display = 'block';
+            
+            if(idAba === 'aba-cadastro') document.getElementById('btn-cad').classList.add('active');
+            if(idAba === 'aba-lista') { document.getElementById('btn-lis').classList.add('active'); listarClientes(); }
+            if(idAba === 'aba-caixa') { document.getElementById('btn-fin').classList.add('active'); atualizarFinanceiro(); }
+        }
+
+        function formatarData(dataTexto) {
+            if(!dataTexto) return "Não informada";
+            let p = dataTexto.split('-');
+            return `${p[2]}/${p[1]}/${p[0]}`;
+        }
+
+        function tratarNumeroZap(numero) {
+            if(!numero) return "";
+            let limpo = numero.toString().replace(/\D/g, '');
+            if (limpo.length >= 10 && !limpo.startsWith('55')) {
+                limpo = '55' + limpo;
+            }
+            return limpo;
+        }
+
+        function salvarObjeto() {
+            let id = document.getElementById('c-id').value;
+            let zapTratado = tratarNumeroZap(document.getElementById('c-zap').value);
+            
+            let novoCliente = {
+                id: id ? parseInt(id) : Date.now(),
+                nome: document.getElementById('c-nome').value || 'Sem Nome',
+                zap: zapTratado,
+                data: document.getElementById('c-data').value,
+                app: document.getElementById('c-app').value || 'Padrão',
+                serv: document.getElementById('c-serv').value || 'Padrão',
+                mac: document.getElementById('c-mac').value || 'Sem dados',
+                custo: parseFloat(document.getElementById('c-custo').value) || 0,
+                venda: parseFloat(document.getElementById('c-venda').value) || 0
+            };
+
+            if(!novoCliente.data) { alert("Escolha a data de vencimento!"); return; }
+
+            if(id) { db = db.map(item => item.id === novoCliente.id ? novoCliente : item); } 
+            else { db.push(novoCliente); }
+
+            localStorage.setItem('gestor_prime_db', JSON.stringify(db));
+            
+            // Limpa formulário
+            document.getElementById('c-id').value = '';
+            document.getElementById('c-nome').value = '';
+            document.getElementById('c-zap').value = '';
+            document.getElementById('c-data').value = '';
+            document.getElementById('c-app').value = '';
+            document.getElementById('c-serv').value = '';
+            document.getElementById('c-mac').value = '';
+            document.getElementById('c-custo').value = '';
+            document.getElementById('c-venda').value = '';
+            
+            atualizarFinanceiro();
+            mudarAba('aba-lista');
+        }
+
+        function listarClientes() {
+            let container = document.getElementById('lista-container');
+            container.innerHTML = '';
+            if(db.length === 0) { container.innerHTML = '<p style="color:#666; text-align:center;">Nenhum cliente cadastrado.</p>'; return; }
+
+            // Ordena por vencimento
+            db.sort((a,b) => new Date(a.data + 'T00:00:00') - new Date(b.data + 'T00:00:00'));
+            let hoje = new Date(); hoje.setHours(0,0,0,0);
+
+            db.forEach(c => {
+                let dataVenc = new Date(c.data + 'T00:00:00'); dataVenc.setHours(0,0,0,0);
+                let diff = Math.ceil((dataVenc - hoje) / (1000 * 60 * 60 * 24));
+                let statusTexto = `Vence dia: ${formatarData(c.data)}`;
+                let classeCard = '';
+
+                if(diff < 0) { statusTexto = `⚠️ VENCIDO (${formatarData(c.data)})`; classeCard = 'vencido'; } 
+                else if(diff === 0) { statusTexto = `🔥 VENCE HOJE!`; classeCard = 'vencido'; } 
+                else if(diff <= 3) { statusTexto = `⏰ Vence em ${diff} dias`; }
+                else { statusTexto = `✅ Vence em ${diff} dias`; }
+
+                // Se acabou de ser renovado, ganha destaque visual azul
+                if (idRenovadoRecente === c.id) {
+                    classeCard = 'renovado-recente';
+                }
+
+                container.innerHTML += `
+                    <div class="card-cliente ${classeCard}">
+                        <h4>${c.nome}</h4>
+                        <p><strong>Status:</strong> ${statusTexto}</p>
+                        <p><strong>App:</strong> ${c.app} / <strong>Serv:</strong> ${c.serv}</p>
+                        <p><strong>Acesso:</strong> ${c.mac}</p>
+                        <p><strong>Valor:</strong> R$ ${c.venda.toFixed(2)}</p>
+                        <div class="acoes">
+                            ${idRenovadoRecente === c.id ? `
+                                <button class="btn-act btn-send-whatsapp" onclick="dispararMensagemDireta('${c.zap}', 'Obrigado pelo pagamento, *${c.nome}*! 😊🚀\\nSua assinatura foi renovada com sucesso.\\n\\n📅 Nova data de vencimento: *${formatarData(c.data)}*.')">📩 ENVIAR COMPROVANTE</button>
+                            ` : `
+                                <button class="btn-act" style="border-color:#25d366; color:#25d366;" onclick="cobrarCliente(${c.id})">💬 Cobrar</button>
+                                <button class="btn-act" style="border-color:#3a86ff; color:#3a86ff;" onclick="renovarCliente(${c.id})">🔄 +1 Mês</button>
+                            `}
+                            <button class="btn-act" style="border-color:var(--gold); color:var(--gold);" onclick="editarCliente(${c.id})">✏️</button>
+                            <button class="btn-act" style="border-color:#ff3333; color:#ff3333;" onclick="deletarCliente(${c.id})">🗑️</button>
+                        </div>
+                    </div>
+                `;
+            });
+        }
+
+        // DISPARO SEGURO E DIRETO (Exigido pelo GitHub Pages e Kodular WebView)
+        function dispararMensagemDireta(numero, texto) {
+            let numLimpo = numero.replace(/\D/g, '');
+            let url = `https://wa.me/${numLimpo}?text=${encodeURIComponent(texto)}`;
+            
+            // Força a limpeza do estado de renovação recente
+            idRenovadoRecente = null;
+            
+            // Abre diretamente sem intermediários bloqueantes
+            window.open(url, '_blank');
+            listarClientes();
+        }
+
+        function cobrarCliente(id) {
+            let c = db.find(item => item.id === id);
+            if(!c || !c.zap) { alert("WhatsApp inválido."); return; }
+            let msg = `Olá *${c.nome}*! 👋\n\nPassando para lembrar que sua assinatura vence em *${formatarData(c.data)}*.\nValor: *R$ ${c.venda.toFixed(2)}*\n\n📌 *PIX PARA RENOVAÇÃO:*\nChave Celular: *81993000463*\n👤 Nome: *Jhonattan Monteiro*\n\nSe já pagou, envie o comprovante. Obrigado! 🙏`;
+            dispararMensagemDireta(c.zap, msg);
+        }
+
+        function renovarCliente(id) {
+            let c = db.find(item => item.id === id);
+            if(!c) return;
+
+            let partes = c.data.split('-');
+            let ano = parseInt(partes[0]);
+            let mes = parseInt(partes[1]) - 1; 
+            let dia = parseInt(partes[2]);
+
+            let novaData = new Date(ano, mes + 1, dia); 
+
+            let nAno = novaData.getFullYear();
+            let nMes = String(novaData.getMonth() + 1).padStart(2, '0');
+            let nDia = String(novaData.getDate()).padStart(2, '0');
+
+            c.data = `${nAno}-${nMes}-${nDia}`;
+            localStorage.setItem('gestor_prime_db', JSON.stringify(db));
+            
+            // Define este cliente como renovado recentemente para trocar o botão por um de ação nativa direta
+            idRenovadoRecente = c.id;
+            
+            atualizarFinanceiro(); 
+            listarClientes();
+        }
+
+        function editarCliente(id) {
+            let c = db.find(item => item.id === id);
+            document.getElementById('c-id').value = c.id;
+            document.getElementById('c-nome').value = c.nome;
+            document.getElementById('c-zap').value = c.zap;
+            document.getElementById('c-data').value = c.data;
+            document.getElementById('c-app').value = c.app;
+            document.getElementById('c-serv').value = c.serv;
+            document.getElementById('c-mac').value = c.mac;
+            document.getElementById('c-custo').value = c.custo;
+            document.getElementById('c-venda').value = c.venda;
+            mudarAba('aba-cadastro');
+        }
+
+        function deletarCliente(id) {
+            if(confirm("Deseja apagar este cliente?")) {
+                db = db.filter(item => item.id !== id);
+                localStorage.setItem('gestor_prime_db', JSON.stringify(db));
+                atualizarFinanceiro(); listarClientes();
+            }
+        }
+
+        function atualizarFinanceiro() {
+            let e = 0, s = 0;
+            db.forEach(c => { e += c.venda; s += c.custo; });
+            document.getElementById('f-entrada').innerText = e.toFixed(2);
+            document.getElementById('f-saida').innerText = s.toFixed(2);
+            document.getElementById('f-lucro').innerText = (e - s).toFixed(2);
+        }
+
+        function repararErrosEnvio() {
+            window.location.reload();
+        }
+    </script>
+</body>
+</html>
